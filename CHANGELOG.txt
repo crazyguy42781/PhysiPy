@@ -1,4 +1,6 @@
-
+2.0.2 --> Electricity, Thermodynamics and Waves converted to plain functions with documented SI units.
+          Fixed root_mean_square_speed, speed_of_sound and doppler_wavelength.
+          Breaking: average_kinetic_energy_with_molar_mass replaced by average_kinetic_energy_per_mole.
 2.0.1 --> Mechanics and Gravitation are now plain functions with documented SI units.
           constants.py corrected and trimmed (CODATA 2022). Added tests and pyproject.toml.
           Breaking: removed constants, g_in_depth takes meters, weight needs gravity.

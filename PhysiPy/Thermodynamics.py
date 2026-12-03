@@ -1,119 +1,383 @@
-from .constants import boltzmann_constant, stefan_boltzmann_constant
-import math
+# SPDX-License-Identifier: MIT
+"""Thermodynamics formulas.
+
+Plain numbers must use SI units (named in each docstring). Quantities from a
+unit library such as Pint or physipy can be passed instead.
+
+Conventions used throughout:
+
+* Temperatures are absolute (kelvin), except in the two Celsius conversion
+  functions. With Pint, use kelvin quantities, not degrees Celsius.
+* Molar mass is in kg/mol (nitrogen is 0.028), not g/mol.
+* In the first law, ``work_done`` is work done *on* the system (``dU = Q + W``).
+
+Some formulas need the gas constant, Boltzmann's constant or the
+Stefan-Boltzmann constant. For plain numbers these default to the SI values
+in ``constants.py``. If your inputs have units, pass the constant with units
+too, otherwise a TypeError is raised.
+"""
+from . import constants as const
+from ._units import constant_or_default
 
 
-class Thermodynamics:
+def convert_celsius_to_kelvin(celsius):
+    """Convert a temperature from degrees Celsius to kelvin.
 
-    def __init__(self, celsius=1, kelvin=1, heat_added=1, work_done=1,
-                 change_in_internal_energy=1, pressure=1, volume=1, temperature=1,
-                 change_in_length=1, original_length=1, change_in_temperature=1,
-                 thermal_conductivity=1, area=1, temperature_difference=1, thickness=1,
-                 molar_mass=1, gamma=1, mass=1, heat_transfer=1, temperature_change=1,
-                 temperature_hot=1, temperature_cold=1, heat_rejected=1,
-                 volume_initial=1, volume_final=1, heat_transfer_coefficient=1,
-                 emissivity=1, temperature1=1, temperature2=1, temperature_reservoir=1,
-                 reversible_entropy_change=1):
-        self.celsius = celsius
-        self.kelvin = kelvin
-        self.heat_added = heat_added
-        self.heat_rejected = heat_rejected
-        self.work_done = work_done
-        self.change_in_internal_energy = change_in_internal_energy
-        self.pressure = pressure
-        self.volume = volume
-        self.temperature = temperature
-        self.change_in_length = change_in_length
-        self.original_length = original_length
-        self.change_in_temperature = change_in_temperature
-        self.thermal_conductivity = thermal_conductivity
-        self.area = area
-        self.temperature_difference = temperature_difference
-        self.thickness = thickness
-        self.molar_mass = molar_mass
-        self.gamma = gamma
-        self.mass = mass
-        self.heat_transfer = heat_transfer
-        self.temperature_change = temperature_change
-        self.temperature_hot = temperature_hot
-        self.temperature_cold = temperature_cold
-        self.volume_initial = volume_initial
-        self.volume_final = volume_final
-        self.heat_transfer_coefficient = heat_transfer_coefficient
-        self.emissivity = emissivity
-        self.temperature1 = temperature1
-        self.temperature2 = temperature2
-        self.temperature_reservoir = temperature_reservoir
-        self.reversible_entropy_change = reversible_entropy_change
+    Args:
+        celsius: Temperature (degrees Celsius), as a plain number.
 
-    def convert_celsius_to_kelvin(self) -> float:
-        """Convert temperature from Celsius to Kelvin."""
-        return self.celsius + 273.15
+    Returns:
+        Temperature (K).
+    """
+    return celsius + 273.15
 
-    def convert_kelvin_to_celsius(self) -> float:
-        """Convert temperature from Kelvin to Celsius."""
-        return self.kelvin - 273.15
 
-    def ideal_gas_law(self) -> float:
-        return (self.pressure * self.volume) / (boltzmann_constant * self.temperature)
+def convert_kelvin_to_celsius(kelvin):
+    """Convert a temperature from kelvin to degrees Celsius.
 
-    def thermal_expansion_coefficient(self) -> float:
-        return self.change_in_length / (self.original_length *
-                                        self.change_in_temperature)
+    Args:
+        kelvin: Temperature (K), as a plain number.
 
-    def heat_transfer_conduction(self) -> float:
-        return (self.thermal_conductivity * self.area * self.temperature_difference) / \
-               self.thickness
+    Returns:
+        Temperature (degrees Celsius).
+    """
+    return kelvin - 273.15
 
-    def heat_transfer_convection(self) -> float:
-        return self.heat_transfer_coefficient * self.area * self.temperature_difference
 
-    def heat_transfer_radiation(self) -> float:
-        return self.emissivity * stefan_boltzmann_constant * self.area * \
-               (self.temperature1 ** 4 - self.temperature2 ** 4)
+def number_of_molecules(pressure, volume, temperature, boltzmann_constant=None):
+    """Return the number of molecules in an ideal gas: N = P V / (k T).
 
-    def is_first_law_satisfied(self) -> bool:
-        return self.first_law_thermodynamics() == self.change_in_internal_energy
+    Args:
+        pressure: Absolute pressure (Pa).
+        volume: Volume (m^3).
+        temperature: Absolute temperature (K).
+        boltzmann_constant: k (J/K). Defaults to the SI value.
 
-    def first_law_thermodynamics(self) -> float:
-        return self.heat_added + self.work_done
+    Returns:
+        Number of molecules (dimensionless).
+    """
+    k = constant_or_default(boltzmann_constant, const.boltzmann_constant,
+                            "boltzmann_constant", pressure, volume, temperature)
+    return (pressure * volume) / (k * temperature)
 
-    def efficiency_carnot(self) -> float:
-        return 1 - self.temperature_cold / self.temperature_hot
 
-    def efficiency_heat_engine(self) -> float:
-        return (self.heat_added - self.heat_rejected) / self.heat_added
+def amount_of_gas(pressure, volume, temperature, gas_constant=None):
+    """Return the amount of an ideal gas in moles: n = P V / (R T).
 
-    def entropy_change(self) -> float:
-        return self.heat_transfer / self.temperature
+    Args:
+        pressure: Absolute pressure (Pa).
+        volume: Volume (m^3).
+        temperature: Absolute temperature (K).
+        gas_constant: R (J mol^-1 K^-1). Defaults to the SI value.
 
-    def entropy_change_irreversible(self) -> float:
-        return self.heat_transfer / self.temperature_reservoir
+    Returns:
+        Amount of gas (mol).
+    """
+    R = constant_or_default(gas_constant, const.gas_constant,
+                            "gas_constant", pressure, volume, temperature)
+    return (pressure * volume) / (R * temperature)
 
-    def entropy_change_adiabatic(self) -> float:
-        return self.reversible_entropy_change - self.heat_transfer / \
-               self.temperature_reservoir
 
-    def entropy_change_phase(self) -> float:
-        return self.heat_transfer / self.temperature
+def thermal_expansion_coefficient(change_in_length, original_length,
+                                  change_in_temperature):
+    """Return the linear expansion coefficient: alpha = dL / (L0 dT).
 
-    def work_done_by_ideal_gas(self) -> float:
-        return self.pressure * (self.volume_final - self.volume_initial)
+    Args:
+        change_in_length: Change in length (m).
+        original_length: Original length (m).
+        change_in_temperature: Change in temperature (K).
 
-    def root_mean_square_speed(self) -> float:
-        return math.sqrt((3 * boltzmann_constant * self.temperature) / self.molar_mass)
+    Returns:
+        Coefficient of linear thermal expansion (1/K).
+    """
+    return change_in_length / (original_length * change_in_temperature)
 
-    def average_kinetic_energy(self) -> float:
-        return (3 / 2) * boltzmann_constant * self.temperature
 
-    def average_kinetic_energy_with_molar_mass(self) -> float:
-        return (3 / 2) * boltzmann_constant * self.molar_mass * self.temperature
+def heat_transfer_conduction(thermal_conductivity, area, temperature_difference,
+                             thickness):
+    """Return the rate of heat flow by conduction: P = k A dT / d.
 
-    def speed_of_sound(self) -> float:
-        return math.sqrt(self.gamma * boltzmann_constant * self.temperature /
-                         self.molar_mass)
+    Args:
+        thermal_conductivity: Thermal conductivity (W m^-1 K^-1).
+        area: Cross-sectional area (m^2).
+        temperature_difference: Temperature difference across the material (K).
+        thickness: Thickness of the material (m).
 
-    def specific_heat_capacity(self) -> float:
-        return self.heat_transfer / (self.mass * self.temperature_change)
+    Returns:
+        Heat flow rate (W).
+    """
+    return (thermal_conductivity * area * temperature_difference) / thickness
 
-    def latent_heat(self) -> float:
-        return self.heat_transfer / self.mass
+
+def heat_transfer_convection(heat_transfer_coefficient, area,
+                             temperature_difference):
+    """Return the rate of heat flow by convection: P = h A dT.
+
+    Args:
+        heat_transfer_coefficient: Convection coefficient (W m^-2 K^-1).
+        area: Surface area (m^2).
+        temperature_difference: Surface minus fluid temperature (K).
+
+    Returns:
+        Heat flow rate (W).
+    """
+    return heat_transfer_coefficient * area * temperature_difference
+
+
+def heat_transfer_radiation(emissivity, area, temperature1, temperature2,
+                            stefan_boltzmann_constant=None):
+    """Return the net radiated power between two temperatures.
+
+    P = e sigma A (T1^4 - T2^4)
+
+    Args:
+        emissivity: Emissivity of the surface (0 to 1, dimensionless).
+        area: Radiating surface area (m^2).
+        temperature1: Absolute temperature of the surface (K).
+        temperature2: Absolute temperature of the surroundings (K).
+        stefan_boltzmann_constant: sigma (W m^-2 K^-4). Defaults to the SI value.
+
+    Returns:
+        Net radiated power (W).
+    """
+    sigma = constant_or_default(stefan_boltzmann_constant,
+                                const.stefan_boltzmann_constant,
+                                "stefan_boltzmann_constant",
+                                area, temperature1, temperature2)
+    return emissivity * sigma * area * (temperature1 ** 4 - temperature2 ** 4)
+
+
+def first_law_thermodynamics(heat_added, work_done):
+    """Return the change in internal energy: dU = Q + W.
+
+    Args:
+        heat_added: Heat added to the system (J).
+        work_done: Work done on the system (J). Negative when the system does
+            work on its surroundings.
+
+    Returns:
+        Change in internal energy (J).
+    """
+    return heat_added + work_done
+
+
+def is_first_law_satisfied(heat_added, work_done, change_in_internal_energy,
+                           rel_tol=1e-9):
+    """Return True if dU = Q + W holds, within a small relative tolerance.
+
+    Args:
+        heat_added: Heat added to the system (J).
+        work_done: Work done on the system (J).
+        change_in_internal_energy: Stated change in internal energy (J).
+        rel_tol: Allowed relative difference, to absorb rounding error.
+
+    Returns:
+        True if the energy balance holds.
+    """
+    expected = first_law_thermodynamics(heat_added, work_done)
+    difference = abs(expected - change_in_internal_energy)
+    return bool(difference <= rel_tol * max(abs(expected),
+                                            abs(change_in_internal_energy)))
+
+
+def efficiency_carnot(temperature_cold, temperature_hot):
+    """Return the maximum efficiency of a heat engine: 1 - Tc / Th.
+
+    Args:
+        temperature_cold: Absolute temperature of the cold reservoir (K).
+        temperature_hot: Absolute temperature of the hot reservoir (K).
+
+    Returns:
+        Efficiency (0 to 1, dimensionless).
+    """
+    return 1 - temperature_cold / temperature_hot
+
+
+def efficiency_heat_engine(heat_added, heat_rejected):
+    """Return the efficiency of a heat engine: (Qh - Qc) / Qh.
+
+    Args:
+        heat_added: Heat taken from the hot reservoir (J).
+        heat_rejected: Heat given to the cold reservoir (J).
+
+    Returns:
+        Efficiency (0 to 1, dimensionless).
+    """
+    return (heat_added - heat_rejected) / heat_added
+
+
+def entropy_change(heat_transfer, temperature):
+    """Return the entropy change for heat added reversibly: dS = Q / T.
+
+    Args:
+        heat_transfer: Heat added to the system (J).
+        temperature: Absolute temperature at which it is added (K).
+
+    Returns:
+        Entropy change (J/K).
+    """
+    return heat_transfer / temperature
+
+
+def entropy_change_phase(heat_transfer, temperature):
+    """Return the entropy change during a phase change: dS = L / T.
+
+    Phase changes happen at constant temperature, so this is the same
+    calculation as ``entropy_change``.
+
+    Args:
+        heat_transfer: Heat absorbed by the phase change (J).
+        temperature: Temperature of the phase change (K).
+
+    Returns:
+        Entropy change (J/K).
+    """
+    return entropy_change(heat_transfer, temperature)
+
+
+def entropy_change_irreversible(heat_transfer, temperature_reservoir):
+    """Return Q / T of the reservoir: the Clausius lower bound on dS.
+
+    For an irreversible process, the entropy change of the system is at least
+    this value (dS >= Q / T_reservoir).
+
+    Args:
+        heat_transfer: Heat added to the system (J).
+        temperature_reservoir: Absolute temperature of the reservoir (K).
+
+    Returns:
+        Q / T_reservoir (J/K).
+    """
+    return heat_transfer / temperature_reservoir
+
+
+def entropy_generation(entropy_change, heat_transfer, temperature_reservoir):
+    """Return the entropy generated by irreversibility: S_gen = dS - Q / T.
+
+    It is zero for a reversible process and positive for an irreversible one.
+
+    Args:
+        entropy_change: Entropy change of the system between the two states,
+            found along any reversible path (J/K).
+        heat_transfer: Heat added to the system (J).
+        temperature_reservoir: Absolute temperature of the reservoir (K).
+
+    Returns:
+        Entropy generated (J/K).
+    """
+    return entropy_change - heat_transfer / temperature_reservoir
+
+
+def work_done_by_ideal_gas(pressure, volume_final, volume_initial):
+    """Return the work done by a gas at constant pressure: W = P (Vf - Vi).
+
+    This is work done *by* the gas. In the first law, ``work_done`` means
+    work done *on* the system, which has the opposite sign.
+
+    Args:
+        pressure: Constant pressure (Pa).
+        volume_final: Final volume (m^3).
+        volume_initial: Initial volume (m^3).
+
+    Returns:
+        Work done by the gas (J).
+    """
+    return pressure * (volume_final - volume_initial)
+
+
+def root_mean_square_speed(temperature, molar_mass, gas_constant=None):
+    """Return the RMS speed of gas molecules: v = sqrt(3 R T / M).
+
+    Args:
+        temperature: Absolute temperature (K).
+        molar_mass: Molar mass (kg/mol, so 0.028 for nitrogen, not 28).
+        gas_constant: R (J mol^-1 K^-1). Defaults to the SI value.
+
+    Returns:
+        RMS speed (m/s).
+    """
+    R = constant_or_default(gas_constant, const.gas_constant,
+                            "gas_constant", temperature, molar_mass)
+    return (3 * R * temperature / molar_mass) ** 0.5
+
+
+def average_kinetic_energy(temperature, boltzmann_constant=None):
+    """Return the mean translational kinetic energy per molecule: 3/2 k T.
+
+    Args:
+        temperature: Absolute temperature (K).
+        boltzmann_constant: k (J/K). Defaults to the SI value.
+
+    Returns:
+        Kinetic energy per molecule (J).
+    """
+    k = constant_or_default(boltzmann_constant, const.boltzmann_constant,
+                            "boltzmann_constant", temperature)
+    return 1.5 * k * temperature
+
+
+def average_kinetic_energy_per_mole(temperature, gas_constant=None):
+    """Return the mean translational kinetic energy per mole: 3/2 R T.
+
+    It does not depend on the gas, which is why this function has no
+    molar-mass argument.
+
+    Args:
+        temperature: Absolute temperature (K).
+        gas_constant: R (J mol^-1 K^-1). Defaults to the SI value.
+
+    Returns:
+        Kinetic energy per mole (J/mol).
+    """
+    R = constant_or_default(gas_constant, const.gas_constant,
+                            "gas_constant", temperature)
+    return 1.5 * R * temperature
+
+
+def speed_of_sound(temperature, molar_mass, gamma, gas_constant=None):
+    """Return the speed of sound in an ideal gas: v = sqrt(gamma R T / M).
+
+    Args:
+        temperature: Absolute temperature (K).
+        molar_mass: Molar mass (kg/mol, so 0.029 for air, not 29).
+        gamma: Heat capacity ratio Cp / Cv (dimensionless, 1.4 for air).
+        gas_constant: R (J mol^-1 K^-1). Defaults to the SI value.
+
+    Returns:
+        Speed of sound (m/s).
+    """
+    R = constant_or_default(gas_constant, const.gas_constant,
+                            "gas_constant", temperature, molar_mass, gamma)
+    return (gamma * R * temperature / molar_mass) ** 0.5
+
+
+def specific_heat_capacity(heat_transfer, mass, temperature_change):
+    """Return the specific heat capacity: c = Q / (m dT).
+
+    Args:
+        heat_transfer: Heat added (J).
+        mass: Mass (kg).
+        temperature_change: Change in temperature (K).
+
+    Returns:
+        Specific heat capacity (J kg^-1 K^-1).
+    """
+    return heat_transfer / (mass * temperature_change)
+
+
+def latent_heat(heat_transfer, mass):
+    """Return the specific latent heat of a phase change: L = Q / m.
+
+    Args:
+        heat_transfer: Heat absorbed or released by the phase change (J).
+        mass: Mass that changed phase (kg).
+
+    Returns:
+        Specific latent heat (J/kg).
+    """
+    return heat_transfer / mass
+
+
+# Old names from earlier versions, kept so existing code keeps working.
+ideal_gas_law = number_of_molecules      # returns molecules; use amount_of_gas for moles
+entropy_change_adiabatic = entropy_generation   # misleading name; it returns entropy generated

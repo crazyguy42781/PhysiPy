@@ -60,9 +60,9 @@ pip install PhysiPy-Python
 ```python
 # to calculate resistance
 
-import PhysiPy.Electricity as ec
+from PhysiPy import Electricity
 
-a = ec.resistance(25, 10)
+a = Electricity.resistance(25, 10)
 print(a)
 
 >> 2.5
@@ -73,12 +73,12 @@ print(a)
 ```python
 # to calculate gravitational potential
 
-import PhysiPy.Gravitation as gr
+from PhysiPy import Gravitation
 
-a = gr.gravitational_acceleration(25, 1200)
+a = Gravitation.gravitational_acceleration(25, 1200)
 print(a)
 
->> 1.1586944444444442e^-15
+>> 1.1587326388888887e^-15
 ```
 
 <h1 align="center">❣️ Used by: </h1>
