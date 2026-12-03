@@ -1,126 +1,89 @@
+# SPDX-License-Identifier: MIT
+"""Physical and mathematical constants.
+
+Every value is a plain number in SI units (the unit is in the comment on each
+line). To use one with a unit library, attach the unit yourself, for example
+``const.G * u.m**3 / (u.kg * u.s**2)`` with Pint.
+
+Comment format:  name = value  # symbol, unit, status
+
+Status is one of:
+    exact     defined exactly by the 2019 SI redefinition
+    derived   computed from exact constants
+    CODATA    measured value, CODATA 2022 recommended (has an uncertainty)
+    standard  a conventional value, not measured
+"""
 import math
 
-"""
-All the Constants related to Physics. Please note that some values might be slightly rounded off
-This will include constants that you may use in high school, or in Engineering, or even in Research
-purposes.
-"""
+# ---------------------------------------------------------------------------
+# Exact SI constants
+# ---------------------------------------------------------------------------
+speed_of_light = 299_792_458                 # c, m/s, exact
+plancks_constant = 6.62607015e-34            # h, J s, exact
+elementary_charge = 1.602176634e-19          # e, C, exact
+boltzmann_constant = 1.380649e-23            # k_B, J/K, exact
+avogadros_number = 6.02214076e23             # N_A, 1/mol, exact
 
-algebraic_e_constant = 1.2267420107203532440737592638312
-apery_constant = 1.2020569031595942853997381615114499
-aperys_constant = 1.20205690315959428539973816151
-archimedes_constant = 3.1415926535897932384626433832795029
-archimedes_gamma_constant = 0.7052302
-arithmetic_geometric_mean = 1.22674201072035324407375926383
-avogadros_number = 6.02214076 * (math.pow(10, 23))
-baker_constant = 0.83537042199356152457307680379
-bernstein_constant = 0.28016949902386913303
-bernstein_khinchin_constant = 0.5
-bohr_radius = 0.0529
-boltzmann_constant = 1.38064 * (math.pow(10, -23))
-brickman_constant = 0.66016181584686957392781211001455577
-bronze_ratio = (1 + math.sqrt(5)) / 2
-bronze_ratio_squared = bronze_ratio ** 2
-bruns_constant = 1.902160582
-cahens_constant = 0.6434105463
-carlson_levin_constant = 1.7084245511
-catalan_constant = 0.915965594177219015054603514
-catalans_constant = 0.9159655941772190150546035149323841107741493742816721342664983151681
-compton_wavelength = 2.42 * (math.pow(10, -12))
-conway_chambers_constant = 1.303577269034296391257099112152551890730702504659404875754861390628550
-conway_constant = 1.30357726903429639125709911215
-copeland_erdos_constant = 0.2357111317192329318812
-cos_constant = 0.739085133215
-Coulombs_constant = 8.9875e9
-e = 2.718281828459045
-earth_radius = 6.371 * (math.pow(10, 6))
-electron_mass = 9.10938356 * (math.pow(10, -31))
-elementary_charge = 1.602176634 * (math.pow(10, -19))
-epsilon0 = 8.854187817 * (math.pow(10, -12))
-erdos_borwein_constant = 1.6066951524152917637833015231909246
-euler_constant = 0.577215664901532860606512090082
-euler_gamma_constant = 0.57721566490153286060651209008240243
-euler_mascheroni_constant = 0.57721566490153286060651209
-euler_mascheroni_squared = euler_mascheroni_constant ** 2
-faraday_constant = 96485
-feigenbaum_constant_alpha = 2.5029078750958928222839028732182158
-feigenbaum_constant_delta = 4.66920160910299067185320382
-finestructure_constant = 0.007297351
-G = 6.67408 * (math.pow(10, -11))
-g = 9.8
-gamma_constant = 0.57721566490153286060651209008240243
-gas_constant = 8.31446261815324
-gelfond_schneider_constant = 2.6651441426902251886502972498731
-gelfonds_constant = 23.1406926327792690057290863679
-glaisher_constant = 1.28242712910062263687534256887
-glaisher_kinkelin_constant = 1.28242712910062263687534256887
-glaisher_meissel_constant = 1.2824271291006226368753425688772935
-glivenko_cantelli_constant = 0.5
-golden_ratio = (1 + math.sqrt(5)) / 2
-golden_ratio_squared = golden_ratio ** 2
-gompertz_constant = 0.596347362323194074341078499369
-hafner_sarnak_mccurley_constant = 0.35323637185499598454
-heronian_mean = 0.8760246
-isoperimetric_constant = 3.54490770181103
-kepler_bouwkamp_constant = 1.8540746773013719188198983295688709
-khinchin_constant = 2.68545200106530644530971483548
-khinchin_constant_squared = khinchin_constant ** 2
-khinchin_levy_constant = 2.6854520010653064453097148354817957
-komornik_constant = 0.9899494937
-komornik_loridan_constant = 0.874464368
-komornik_lynd_constant = 1.78723165028901
-landau_constant = 0.5
-landau_ramanujan_constant = 0.76422365358922066299069873125
-landau_ramunjan_constant = 0.76422365358922066299069873125
-lebesgue_constant = 0.6316275
-levy_constant = 3.27582291872181115978768188284
-lindemann_constant = 2.7182818284590452353602874713526624
-liouville_constant = 0.110001000000000000000001000000000001
-liouville_number = 0.110001000000000000000001000000000001
-liouville_sine_constant = 1.317925323
-lucas_lehmer_constant = 4.66920160910299067185320382
-lyapunov_constant = 0.935
-meissel_mertens_constant = 0.2614972128476427837554268
-mertens_constant = 0.26149721284764278375542683861
-mertens_second_constant = 0.56714329040978387299996866
-mills_constant = 1.30637788386308069046861449260
-mills_ratio = 1.3063778838630806904686144926026057
-minkowski_constant = 0.5
-neper_constant = 2.7182818284590452353602874713526624
-neutron_mass = 1.674927471 * (math.pow(10, -27))
-omega_constant = 0.56714329040978387299996866221
-perrin_constant = 2.905264780
-pi = 3.141592653589793
-pi_squared = pi ** 2
-plancks_constant = 6.62607015 * (math.pow(10, -34))
-plank_length = 1.616229 * (math.pow(10, -35))
-plastic_constant = 1.324717957244746025960908854
-plastic_constant_squared = plastic_constant ** 2
-plastic_number = (1 + math.sqrt(5)) / 2
-plastic_ratio = (1 + math.sqrt(17)) / 2
-plastic_ratio_squared = plastic_ratio ** 2
-proton_mass = 1.672621898 * (math.pow(10, -27))
-ramanujan_soldner_constant = 1.4513692348833810502839684858920274
-random_gaussian_constant = 0.3989422804014327
-robins_constant = 0.187859
-sierpinski_carpet_constant = 1.78723165028901
-sierpinski_constant = 2.58498175957925321706589358738
-sierpinski_sieve_constant = 2.996161
-sierpinski_sieve_constant_2 = 2.996161
-sierpinski_triangle_constant = 2.45
-silver_ratio = (1 + math.sqrt(2)) / 2
-silver_ratio_squared = silver_ratio ** 2
-sinh_constant = 1.258718
-smarandache_constant = 0.991869
-sophomore_lothar_constant = 0.6617071822552510210673752
-speed_of_light = 3 * (math.pow(10, 8))
-speed_of_sound = 330
-speed_of_sound_air = 343
-stefan_boltzmann_constant = 5.670374419 * (math.pow(10, -8))
-thomson_crosssection = 6.6524 * (math.pow(10, -29))
-thue_constant = 0.5
-thue_morse_constant = 0.412454033640171141183775
-tritrophic_constant = 1.46557123187676802666489597912
-twin_prime_constant = 0.660161815846869573927812110014
-viswanath_constant = 1.13198824879433485854393999994
-vonklitzing_constant = 25812.80745
+# ---------------------------------------------------------------------------
+# Derived from the exact constants
+# ---------------------------------------------------------------------------
+reduced_plancks_constant = plancks_constant / (2 * math.pi)       # hbar, J s, derived
+gas_constant = boltzmann_constant * avogadros_number              # R, J/(mol K), derived
+faraday_constant = elementary_charge * avogadros_number           # F, C/mol, derived
+stefan_boltzmann_constant = (                                     # sigma, W/(m^2 K^4), derived
+    2 * math.pi ** 5 * boltzmann_constant ** 4
+    / (15 * plancks_constant ** 3 * speed_of_light ** 2))
+vonklitzing_constant = plancks_constant / elementary_charge ** 2  # R_K, ohm, derived
+
+# ---------------------------------------------------------------------------
+# Measured constants (CODATA 2022)
+# ---------------------------------------------------------------------------
+G = 6.67430e-11                              # gravitational constant, m^3/(kg s^2), CODATA
+electron_mass = 9.1093837139e-31             # m_e, kg, CODATA
+proton_mass = 1.67262192595e-27              # m_p, kg, CODATA
+neutron_mass = 1.67492750056e-27             # m_n, kg, CODATA
+epsilon0 = 8.8541878188e-12                  # vacuum permittivity, F/m, CODATA
+mu0 = 1.25663706127e-6                       # vacuum permeability, N/A^2, CODATA
+finestructure_constant = 7.2973525643e-3     # alpha, dimensionless, CODATA
+bohr_radius = 5.29177210544e-11              # a_0, m, CODATA (was 0.0529, in nm)
+compton_wavelength = 2.42631023538e-12       # h/(m_e c), m, CODATA
+thomson_crosssection = 6.6524587051e-29      # m^2, CODATA
+plank_length = 1.616255e-35                  # sqrt(hbar G / c^3), m, CODATA (old spelling kept)
+planck_length = plank_length                 # same value, correct spelling
+
+Coulombs_constant = 1 / (4 * math.pi * epsilon0)  # k_e, N m^2/C^2, derived
+
+# ---------------------------------------------------------------------------
+# Conventional and Earth values
+# ---------------------------------------------------------------------------
+g = 9.80665                                  # standard gravity, m/s^2, standard (was 9.8)
+earth_radius = 6.371e6                       # mean radius, m, approximate
+speed_of_sound_air = 343                     # dry air at 20 C, m/s, approximate
+speed_of_sound = speed_of_sound_air          # old name, same value, m/s (was 330)
+
+# ---------------------------------------------------------------------------
+# Mathematical constants
+# ---------------------------------------------------------------------------
+pi = math.pi                                 # ratio of circumference to diameter
+pi_squared = pi ** 2  # square of the constant above, dimensionless
+e = math.e                                   # Euler's number, base of natural log
+golden_ratio = (1 + math.sqrt(5)) / 2        # phi, root of x^2 = x + 1
+golden_ratio_squared = golden_ratio ** 2  # square of the constant above, dimensionless
+silver_ratio = 1 + math.sqrt(2)              # root of x^2 = 2x + 1 (was half this)
+silver_ratio_squared = silver_ratio ** 2  # square of the constant above, dimensionless
+bronze_ratio = (3 + math.sqrt(13)) / 2       # root of x^2 = 3x + 1 (was the golden ratio)
+bronze_ratio_squared = bronze_ratio ** 2  # square of the constant above, dimensionless
+plastic_constant = 1.324717957244746         # real root of x^3 = x + 1
+plastic_constant_squared = plastic_constant ** 2  # square of the constant above, dimensionless
+euler_mascheroni_constant = 0.5772156649015329   # gamma, limit of H_n - ln n
+euler_mascheroni_squared = euler_mascheroni_constant ** 2  # square of the constant above, dimensionless
+apery_constant = 1.2020569031595942          # zeta(3)
+catalan_constant = 0.915965594177219         # G, alternating sum of 1/(2k+1)^2
+khinchin_constant = 2.6854520010653064       # geometric mean of continued-fraction terms
+khinchin_constant_squared = khinchin_constant ** 2  # square of the constant above, dimensionless
+glaisher_constant = 1.2824271291006226       # A, hyperfactorial asymptotics
+omega_constant = 0.5671432904097838          # W(1), solution of x e^x = 1
+feigenbaum_constant_delta = 4.669201609102990   # period-doubling convergence rate
+feigenbaum_constant_alpha = 2.502907875095893   # period-doubling scaling factor
+twin_prime_constant = 0.6601618158468696     # C_2
+meissel_mertens_constant = 0.2614972128476428   # M, prime reciprocal sum constant

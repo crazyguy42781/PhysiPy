@@ -1,77 +1,228 @@
-from .constants import pi
+"""Mechanics formulas.
+
+Plain numbers must use the SI unit named in each docstring (the one exception
+is the angle in ``work``, which is in degrees). Quantities from a unit library
+such as Pint or physipy can be passed instead; the result then carries units.
+"""
 import math
 
 
-class Mechanics:
+def velocity(initial_velocity, acceleration, time):
+    """Return the final velocity under constant acceleration: v = u + at.
 
-    def __init__(self, initial_velocity=1, acceleration=1, time=1, final_velocity=1,
-                 mass=1, velocity=1, force=1, displacement=1, angle=0, work=1,
-                 radius=1, period=1, lever_arm=1, angular_displacement=1,
-                 angular_velocity=1):
-        self.initial_velocity = initial_velocity
-        self.acceleration = acceleration
-        self.time = time
-        self.final_velocity = final_velocity
-        self.mass = mass
-        self.velocity = velocity
-        self.force = force
-        self.displacement = displacement
-        self.angle = angle
-        self.work = work
-        self.radius = radius
-        self.period = period
-        self.lever_arm = lever_arm
-        self.angular_displacement = angular_displacement
-        self.angular_velocity = angular_velocity
+    Args:
+        initial_velocity: Starting velocity (m/s).
+        acceleration: Constant acceleration (m/s^2).
+        time: Elapsed time (s).
 
-    def velocity(self):
-        return self.initial_velocity + self.acceleration * self.time
+    Returns:
+        Final velocity (m/s).
+    """
+    return initial_velocity + acceleration * time
 
-    def displacement(self):
-        return self.initial_velocity * self.time + 0.5 * self.acceleration * \
-               self.time ** 2
 
-    def acceleration(self):
-        return (self.final_velocity - self.initial_velocity) / self.time
+def displacement(initial_velocity, acceleration, time):
+    """Return displacement under constant acceleration: s = ut + at^2 / 2.
 
-    def uniform_accelerated_motion(self):
-        displacement = self.initial_velocity * self.time + 0.5 * self.acceleration * \
-                       self.time ** 2
-        final_velocity = self.initial_velocity + self.acceleration * self.time
-        return displacement, final_velocity
+    Args:
+        initial_velocity: Starting velocity (m/s).
+        acceleration: Constant acceleration (m/s^2).
+        time: Elapsed time (s).
 
-    def force(self):
-        return self.mass * self.acceleration
+    Returns:
+        Displacement (m).
+    """
+    return initial_velocity * time + 0.5 * acceleration * time ** 2
 
-    def work(self):
-        return self.force * self.displacement * math.cos(math.radians(self.angle))
 
-    def kinetic_energy(self):
-        return 0.5 * self.mass * self.velocity ** 2
+def acceleration(final_velocity, initial_velocity, time):
+    """Return average acceleration: a = (v - u) / t.
 
-    def potential_energy(self, height, gravitational_field_strength):
-        return self.mass * height * gravitational_field_strength
+    Args:
+        final_velocity: Ending velocity (m/s).
+        initial_velocity: Starting velocity (m/s).
+        time: Elapsed time (s).
 
-    def power(self):
-        return self.work / self.time
+    Returns:
+        Acceleration (m/s^2).
+    """
+    return (final_velocity - initial_velocity) / time
 
-    def momentum(self):
-        return self.mass * self.velocity
 
-    def impulse(self):
-        return self.force * self.time
+def uniform_accelerated_motion(initial_velocity, time, acceleration):
+    """Return displacement and final velocity under constant acceleration.
 
-    def circular_velocity(self):
-        return 2 * pi * self.radius / self.period
+    Args:
+        initial_velocity: Starting velocity (m/s).
+        time: Elapsed time (s).
+        acceleration: Constant acceleration (m/s^2).
 
-    def centripetal_acceleration(self):
-        return self.velocity ** 2 / self.radius
+    Returns:
+        A tuple of (displacement in m, final velocity in m/s).
+    """
+    return (displacement(initial_velocity, acceleration, time),
+            velocity(initial_velocity, acceleration, time))
 
-    def torque(self):
-        return self.force * self.lever_arm
 
-    def angular_velocity(self):
-        return self.angular_displacement / self.time
+def force(mass, acceleration):
+    """Return net force: F = ma.
 
-    def angular_acceleration(self):
-        return self.angular_velocity / self.time
+    Args:
+        mass: Mass (kg). This is not weight, which is a force.
+        acceleration: Acceleration (m/s^2).
+
+    Returns:
+        Force (N).
+    """
+    return mass * acceleration
+
+
+def work(force, displacement, angle=0):
+    """Return work done by a constant force: W = F d cos(angle).
+
+    Args:
+        force: Force (N).
+        displacement: Distance moved (m).
+        angle: Angle between force and displacement. A plain number is in
+            degrees. A unit-library angle may be in degrees or radians.
+
+    Returns:
+        Work (J).
+    """
+    # Unit-library angles convert themselves inside math.cos. Passing one
+    # through math.radians would convert it twice and give a wrong answer.
+    if not hasattr(angle, "to"):
+        angle = math.radians(angle)
+    return force * displacement * math.cos(angle)
+
+
+def kinetic_energy(mass, velocity):
+    """Return kinetic energy: KE = mv^2 / 2.
+
+    Args:
+        mass: Mass (kg).
+        velocity: Speed (m/s).
+
+    Returns:
+        Kinetic energy (J).
+    """
+    return 0.5 * mass * velocity ** 2
+
+
+def potential_energy(mass, height, gravitational_field_strength):
+    """Return gravitational potential energy near a surface: PE = mgh.
+
+    Args:
+        mass: Mass (kg).
+        height: Height above the reference level (m).
+        gravitational_field_strength: Local g (N/kg, equal to m/s^2).
+            About 9.81 on Earth.
+
+    Returns:
+        Potential energy (J).
+    """
+    return mass * height * gravitational_field_strength
+
+
+def power(work, time):
+    """Return average power: P = W / t.
+
+    Args:
+        work: Work done (J).
+        time: Elapsed time (s).
+
+    Returns:
+        Power (W).
+    """
+    return work / time
+
+
+def momentum(mass, velocity):
+    """Return linear momentum: p = mv.
+
+    Args:
+        mass: Mass (kg).
+        velocity: Velocity (m/s).
+
+    Returns:
+        Momentum (kg m/s).
+    """
+    return mass * velocity
+
+
+def impulse(force, time):
+    """Return the impulse of a constant force: J = Ft.
+
+    Args:
+        force: Force (N).
+        time: Duration (s).
+
+    Returns:
+        Impulse (N s).
+    """
+    return force * time
+
+
+def circular_velocity(radius, period):
+    """Return speed in uniform circular motion: v = 2 pi r / T.
+
+    Args:
+        radius: Radius of the circle (m).
+        period: Time for one revolution (s).
+
+    Returns:
+        Speed (m/s).
+    """
+    return 2 * math.pi * radius / period
+
+
+def centripetal_acceleration(radius, velocity):
+    """Return centripetal acceleration: a = v^2 / r.
+
+    Args:
+        radius: Radius of the circle (m).
+        velocity: Speed along the circle (m/s).
+
+    Returns:
+        Acceleration toward the center (m/s^2).
+    """
+    return velocity ** 2 / radius
+
+
+def torque(force, lever_arm):
+    """Return torque from a force perpendicular to the lever arm.
+
+    Args:
+        force: Perpendicular force (N).
+        lever_arm: Distance from the pivot (m).
+
+    Returns:
+        Torque (N m).
+    """
+    return force * lever_arm
+
+
+def angular_velocity(angular_displacement, time):
+    """Return average angular velocity.
+
+    Args:
+        angular_displacement: Angle turned (rad).
+        time: Elapsed time (s).
+
+    Returns:
+        Angular velocity (rad/s).
+    """
+    return angular_displacement / time
+
+
+def angular_acceleration(angular_velocity, time):
+    """Return average angular acceleration, starting from rest.
+
+    Args:
+        angular_velocity: Final angular velocity (rad/s).
+        time: Elapsed time (s).
+
+    Returns:
+        Angular acceleration (rad/s^2).
+    """
+    return angular_velocity / time

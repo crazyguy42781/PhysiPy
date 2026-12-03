@@ -1,2 +1,5 @@
 
+2.0.1 --> Mechanics and Gravitation are now plain functions with documented SI units.
+          constants.py corrected and trimmed (CODATA 2022). Added tests and pyproject.toml.
+          Breaking: removed constants, g_in_depth takes meters, weight needs gravity.
 1.0.0 --> First Release

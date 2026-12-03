@@ -19,4 +19,4 @@ __all__ = [
     "Waves"
 ]
 
-
+from . import constants, Gravitation, Mechanics

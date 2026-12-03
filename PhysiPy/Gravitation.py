@@ -1,67 +1,224 @@
-from .constants import g, G, pi
+# SPDX-License-Identifier: MIT
+"""Gravitation formulas.
+
+Plain numbers must use SI units (named in each docstring). Quantities from a
+unit library such as Pint or physipy can be passed instead.
+
+Several formulas need the gravitational constant G, Earth's gravity or
+Earth's radius. For plain numbers these default to the SI values in
+``constants.py``. If your inputs have units, pass the constant with units
+too, for example::
+
+    G = 6.6743e-11 * u.m**3 / (u.kg * u.s**2)
+    escape_velocity(mass, radius, gravitational_constant=G)
+
+Leaving it out then raises a TypeError instead of returning a result with
+the wrong units.
+"""
 import math
 
+from . import constants as const
+from ._units import constant_or_default
 
-class Gravitation:
 
-    def __init__(self, m1=1, m2=1, r=1, M=1, depth=1, area_swept=1, time=1, mass1=1,
-                 mass2=1, mass=1, distance=1, radius=1,
-                 acceleration_due_to_gravity=1, period=1, semi_major_axis=1):
-        self.m1 = m1
-        self.m2 = m2
-        self.r = r
-        self.M = M
-        self.depth = depth
-        self.area_swept = area_swept
-        self.time = time
-        self.mass1 = mass1
-        self.mass2 = mass2
-        self.mass = mass
-        self.distance = distance
-        self.radius = radius
-        self.acceleration_due_to_gravity = acceleration_due_to_gravity
-        self.period = period
-        self.semi_major_axis = semi_major_axis
+def gravitational_force(mass1, mass2, distance, gravitational_constant=None):
+    """Return the attractive force between two masses: F = G m1 m2 / r^2.
 
-    def gravity(self):
-        rsq = self.r * self.r
-        return G * ((self.m1 * self.m2) / rsq)
+    Args:
+        mass1: First mass (kg).
+        mass2: Second mass (kg).
+        distance: Distance between the centers of mass (m).
+        gravitational_constant: G (m^3 kg^-1 s^-2). Defaults to the SI value.
 
-    def G_Potential(self):
-        return (-G * self.M) / self.r
+    Returns:
+        Force (N).
+    """
+    G = constant_or_default(gravitational_constant, const.G,
+                            "gravitational_constant", mass1, mass2, distance)
+    return G * mass1 * mass2 / distance ** 2
 
-    def g_in_depth(self):
-        return g * (1 - (self.depth / 6400))
 
-    def axial_velocity(self):
-        return self.area_swept / self.time
+def gravitational_potential_energy(mass1, mass2, distance,
+                                   gravitational_constant=None):
+    """Return the potential energy of two masses: U = -G m1 m2 / r.
 
-    def gravitational_force(self):
-        return G * self.mass1 * self.mass2 / self.distance ** 2
+    The zero of energy is at infinite separation, so the value is negative.
 
-    def gravitational_potential_energy(self):
-        return -(G * self.mass1 * self.mass2) / self.distance
+    Args:
+        mass1: First mass (kg).
+        mass2: Second mass (kg).
+        distance: Distance between the centers of mass (m).
+        gravitational_constant: G (m^3 kg^-1 s^-2). Defaults to the SI value.
 
-    def gravitational_field_strength(self):
-        return G * self.mass / self.distance ** 2
+    Returns:
+        Potential energy (J).
+    """
+    G = constant_or_default(gravitational_constant, const.G,
+                            "gravitational_constant", mass1, mass2, distance)
+    return -(G * mass1 * mass2) / distance
 
-    def escape_velocity(self):
-        return math.sqrt(2 * G * self.mass / self.radius)
 
-    def orbital_velocity(self):
-        return math.sqrt(G * self.mass / self.radius)
+def gravitational_field_strength(mass, distance, gravitational_constant=None):
+    """Return the field strength at a distance from a mass: g = G M / r^2.
 
-    def period_of_orbit(self):
-        return 2 * pi * math.sqrt(self.radius ** 3 / (G * self.mass))
+    Args:
+        mass: Mass producing the field (kg).
+        distance: Distance from its center (m).
+        gravitational_constant: G (m^3 kg^-1 s^-2). Defaults to the SI value.
 
-    def gravitational_potential(self):
-        return -(G * self.mass) / self.distance
+    Returns:
+        Field strength (N/kg, equal to m/s^2).
+    """
+    G = constant_or_default(gravitational_constant, const.G,
+                            "gravitational_constant", mass, distance)
+    return G * mass / distance ** 2
 
-    def weight(self):
-        return self.mass * self.acceleration_due_to_gravity
 
-    def gravitational_acceleration(self):
-        return G * self.mass / self.distance ** 2
+def gravitational_acceleration(mass, distance, gravitational_constant=None):
+    """Return the acceleration of a small body toward a mass: a = G M / r^2.
 
-    def keplers_third_law(self):
-        return (self.period ** 2) / (self.semi_major_axis ** 3)
+    This is the same quantity as ``gravitational_field_strength``.
+
+    Args:
+        mass: Mass producing the field (kg).
+        distance: Distance from its center (m).
+        gravitational_constant: G (m^3 kg^-1 s^-2). Defaults to the SI value.
+
+    Returns:
+        Acceleration (m/s^2).
+    """
+    return gravitational_field_strength(mass, distance, gravitational_constant)
+
+
+def gravitational_potential(mass, distance, gravitational_constant=None):
+    """Return the potential per unit mass at a distance: V = -G M / r.
+
+    Args:
+        mass: Mass producing the field (kg).
+        distance: Distance from its center (m).
+        gravitational_constant: G (m^3 kg^-1 s^-2). Defaults to the SI value.
+
+    Returns:
+        Gravitational potential (J/kg).
+    """
+    G = constant_or_default(gravitational_constant, const.G,
+                            "gravitational_constant", mass, distance)
+    return -(G * mass) / distance
+
+
+def escape_velocity(mass, radius, gravitational_constant=None):
+    """Return the speed needed to escape from a radius: v = sqrt(2 G M / r).
+
+    Args:
+        mass: Mass of the body (kg).
+        radius: Distance from its center, such as the surface radius (m).
+        gravitational_constant: G (m^3 kg^-1 s^-2). Defaults to the SI value.
+
+    Returns:
+        Escape velocity (m/s).
+    """
+    G = constant_or_default(gravitational_constant, const.G,
+                            "gravitational_constant", mass, radius)
+    return (2 * G * mass / radius) ** 0.5
+
+
+def orbital_velocity(mass, radius, gravitational_constant=None):
+    """Return the speed of a circular orbit: v = sqrt(G M / r).
+
+    Args:
+        mass: Mass of the central body (kg).
+        radius: Orbit radius, measured from the body's center (m).
+        gravitational_constant: G (m^3 kg^-1 s^-2). Defaults to the SI value.
+
+    Returns:
+        Orbital speed (m/s).
+    """
+    G = constant_or_default(gravitational_constant, const.G,
+                            "gravitational_constant", mass, radius)
+    return (G * mass / radius) ** 0.5
+
+
+def period_of_orbit(mass, radius, gravitational_constant=None):
+    """Return the period of a circular orbit: T = 2 pi sqrt(r^3 / (G M)).
+
+    Args:
+        mass: Mass of the central body (kg).
+        radius: Orbit radius, measured from the body's center (m).
+        gravitational_constant: G (m^3 kg^-1 s^-2). Defaults to the SI value.
+
+    Returns:
+        Orbital period (s).
+    """
+    G = constant_or_default(gravitational_constant, const.G,
+                            "gravitational_constant", mass, radius)
+    return 2 * math.pi * (radius ** 3 / (G * mass)) ** 0.5
+
+
+def keplers_third_law(period, semi_major_axis):
+    """Return the ratio T^2 / a^3, which is the same for all bodies that
+    orbit the same central mass.
+
+    Args:
+        period: Orbital period (s).
+        semi_major_axis: Semi-major axis of the orbit (m).
+
+    Returns:
+        T^2 / a^3 (s^2/m^3). It equals 4 pi^2 / (G M).
+    """
+    return period ** 2 / semi_major_axis ** 3
+
+
+def weight(mass, gravitational_field_strength):
+    """Return weight, the gravitational force on a mass: W = m g.
+
+    Args:
+        mass: Mass (kg).
+        gravitational_field_strength: Local g (N/kg, equal to m/s^2).
+            About 9.81 on Earth, but 1.62 on the Moon.
+
+    Returns:
+        Weight (N).
+    """
+    return mass * gravitational_field_strength
+
+
+def g_in_depth(depth, surface_gravity=None, radius=None):
+    """Return gravity below the surface: g' = g (1 - d / R).
+
+    Assumes a planet of uniform density, and depth no larger than the radius.
+    Earth's density is not uniform, so this is only an approximation.
+
+    Args:
+        depth: Depth below the surface (m). Note this is meters, where
+            earlier versions of PhysiPy used kilometers.
+        surface_gravity: Gravity at the surface (m/s^2). Defaults to
+            standard gravity.
+        radius: Radius of the planet (m). Defaults to Earth's mean radius.
+
+    Returns:
+        Gravity at that depth (m/s^2).
+    """
+    g = constant_or_default(surface_gravity, const.g, "surface_gravity", depth)
+    R = constant_or_default(radius, const.earth_radius, "radius", depth)
+    return g * (1 - depth / R)
+
+
+def areal_velocity(area_swept, time):
+    """Return the rate at which a line to the center sweeps out area.
+
+    This is constant for an orbiting body (Kepler's second law).
+
+    Args:
+        area_swept: Area swept out (m^2).
+        time: Elapsed time (s).
+
+    Returns:
+        Areal velocity (m^2/s).
+    """
+    return area_swept / time
+
+
+# Old names from earlier versions, kept so existing code keeps working.
+gravity = gravitational_force            # was gravity(m1, m2, r)
+G_Potential = gravitational_potential    # was G_Potential(M, r)
+axial_velocity = areal_velocity          # misnamed; "axial" was a typo for "areal"
