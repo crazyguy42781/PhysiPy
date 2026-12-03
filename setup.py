@@ -9,7 +9,7 @@ classifiers = [
 
 setup(
     name='PhysiPy-Python',
-    version='2.0.2',
+    version='2.0.3',
     description='Python Library to Solve Physics Equations',
     long_description=open('README.md').read() + '\n\n' + open('CHANGELOG.txt').read(),
     url='',

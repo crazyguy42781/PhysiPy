@@ -1,3 +1,8 @@
+2.0.3 --> FluidStatePhysics, Subatomic and Electrostatics converted to plain functions.
+          Fixed hall_voltage, stokes_law, de_broglie_wavelength, gauss_law default.
+          Breaking: compressibility_factor and surface_tension removed; bohr_radius and
+          energy_level_hydrogen now return SI units (m, J); de_broglie_wavelength takes
+          momentum only; binding_energy is now decay_energy (old name still works).
 2.0.2 --> Electricity, Thermodynamics and Waves converted to plain functions with documented SI units.
           Fixed root_mean_square_speed, speed_of_sound and doppler_wavelength.
           Breaking: average_kinetic_energy_with_molar_mass replaced by average_kinetic_energy_per_mole.
