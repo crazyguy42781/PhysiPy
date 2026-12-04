@@ -34,6 +34,7 @@ stefan_boltzmann_constant = (                                     # sigma, W/(m^
     2 * math.pi ** 5 * boltzmann_constant ** 4
     / (15 * plancks_constant ** 3 * speed_of_light ** 2))
 vonklitzing_constant = plancks_constant / elementary_charge ** 2  # R_K, ohm, derived
+magnetic_flux_quantum = plancks_constant / (2 * elementary_charge)  # Phi_0 = h/2e, Wb, derived
 
 # ---------------------------------------------------------------------------
 # Measured constants (CODATA 2022)
@@ -47,6 +48,10 @@ mu0 = 1.25663706127e-6                       # vacuum permeability, N/A^2, CODAT
 finestructure_constant = 7.2973525643e-3     # alpha, dimensionless, CODATA
 bohr_radius = 5.29177210544e-11              # a_0, m, CODATA (was 0.0529, in nm)
 compton_wavelength = 2.42631023538e-12       # h/(m_e c), m, CODATA
+rydberg_constant = 10973731.568157           # R_inf, 1/m, CODATA
+bohr_magneton = 9.2740100657e-24             # mu_B, J/T, CODATA
+nuclear_magneton = 5.0507837393e-27          # mu_N, J/T, CODATA
+electron_g_factor = 2.00231930436092         # g_e, dimensionless, CODATA (magnitude; the measured value is negative)
 thomson_crosssection = 6.6524587051e-29      # m^2, CODATA
 plank_length = 1.616255e-35                  # sqrt(hbar G / c^3), m, CODATA (old spelling kept)
 planck_length = plank_length                 # same value, correct spelling

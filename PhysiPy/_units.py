@@ -30,3 +30,14 @@ def constant_or_default(value, default, name, *inputs):
             f"(the default {default!r} is a plain SI number)."
         )
     return default
+
+
+def is_close(a, b, rel_tol=1e-9):
+    """Return True if ``a`` and ``b`` agree to a relative tolerance.
+
+    Works for plain numbers and for unit-library quantities of the same
+    dimension (a unit-less ``rel_tol`` scales the larger magnitude).
+    """
+    if a == b:
+        return True
+    return abs(a - b) <= rel_tol * max(abs(a), abs(b))

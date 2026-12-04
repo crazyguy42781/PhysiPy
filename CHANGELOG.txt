@@ -1,3 +1,9 @@
+2.0.4 --> Electromagnetism, QuantumMechanics and Errors converted to plain functions; NumPy no longer used.
+          Fixed fine_structure_constant, atomic_orbital_radius, bohr_orbit_radius, plank_law_power,
+          tunneling_probability, compton shift, photoelectric formulas, percentage_error.
+          Breaking: snells_law returns the angle; absolute_error is now |measured - expected| (list average
+          is mean_value); maxwell_equation, acceleration_due_to_gravity removed; electron_smath_pin_magnetic_moment
+          renamed electron_spin_magnetic_moment. Added rydberg, magneton and flux-quantum constants.
 2.0.3 --> FluidStatePhysics, Subatomic and Electrostatics converted to plain functions.
           Fixed hall_voltage, stokes_law, de_broglie_wavelength, gauss_law default.
           Breaking: compressibility_factor and surface_tension removed; bohr_radius and

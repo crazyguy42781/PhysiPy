@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "PhysiPy-Python"
-version = "2.0.3"
+version = "2.0.4"
 description = "Physics formulas and constants as plain Python functions"
 readme = "README.md"
 license = { text = "MIT" }
@@ -20,7 +20,6 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
 ]
-dependencies = ["numpy>=1.26"]
 
 [project.optional-dependencies]
 test = ["pytest>=8", "pint", "physipy", "scipy", "mpmath"]

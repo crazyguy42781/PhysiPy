@@ -1,188 +1,478 @@
-from .constants import pi, epsilon0, vonklitzing_constant, plancks_constant, \
-    compton_wavelength
-from .constants import finestructure_constant, Coulombs_constant, elementary_charge, \
-    speed_of_light
+# SPDX-License-Identifier: MIT
+"""Electromagnetism, optics and a few atomic formulas.
+
+Plain numbers must use SI units (named in each docstring). Quantities from a
+unit library such as Pint or physipy can be passed instead.
+
+Some formulas need a constant (mu0, the elementary charge, h, ...). For plain
+numbers these default to the SI values in ``constants.py``. If your inputs
+have units, pass the constant with units too, otherwise a TypeError is raised.
+
+Angles: a plain number is in degrees. Functions that return an angle give
+degrees for plain input; if you pass an angle with units, the result is a
+plain number in radians.
+
+Several functions here used to repeat ones that now live in ``Electrostatics``
+and ``Subatomic``. They are kept under their old names and simply point at the
+shared version, so each formula exists once.
+"""
 import math
-import numpy as np
-from .Mass import Mass
+
+from . import constants as const
+from . import Electrostatics
+from . import Subatomic
+from ._units import constant_or_default
 
 
-class Electromagnetism:
+def _radians(angle):
+    """Plain numbers are degrees; unit-library angles convert themselves."""
+    return angle if hasattr(angle, "to") else math.radians(angle)
 
-    def __init__(self, current=1, voltage=1, resistance=1, area=1, length=1, distance=1,
-                 charge=1, force=1, magnetic_flux=1, initial_wavelength=1,
-                 scattering_angle=1, magnetic_flux_density=1, magnetic_field_strength=1,
-                 velocity=1, charge_density=1, electron_density=1, induced_emf=1,
-                 time=1, number_of_turns=1, inductance=1, current_rate_of_change=1,
-                 charge1=1, charge2=1, principal_quantum_number=1, momentum=1,
-                 fermi_level=1, mass=1, elementary_charge1=1, change_in_magnetic_flux=1,
-                 magnetic_field=1, gravitational_field_strength=1, mu0=1, n1=1, n2=1,
-                 angle_of_incidence=1, hv=1, threshold_frequency=1, work_function=1,
-                 stopping_potential=1, initial_quantity=1, decay_constant=1,
-                 mass_defect=1, final_quantity=1) -> None:
-        self.current = current
-        self.voltage = voltage
-        self.resistance = resistance
-        self.area = area
-        self.length = length
-        self.distance = distance
-        self.charge = charge
-        self.force = force
-        self.magnetic_flux = magnetic_flux
-        self.initial_wavelength = initial_wavelength
-        self.scattering_angle = scattering_angle
-        self.magnetic_flux_density = magnetic_flux_density
-        self.magnetic_field_strength = magnetic_field_strength
-        self.velocity = velocity
-        self.charge_density = charge_density
-        self.electron_density = electron_density
-        self.induced_emf = induced_emf
-        self.time = time
-        self.number_of_turns = number_of_turns
-        self.inductance = inductance
-        self.current_rate_of_change = current_rate_of_change
-        self.charge1 = charge1
-        self.charge2 = charge2
-        self.principal_quantum_number = principal_quantum_number
-        self.momentum = momentum
-        self.fermi_level = fermi_level
-        self.mass = mass
-        self.elementary_charge1 = elementary_charge1
-        self.change_in_magnetic_flux = change_in_magnetic_flux
-        self.magnetic_field = magnetic_field
-        self.gravitational_field_strength = gravitational_field_strength
-        self.mu0 = mu0
-        self.n1 = n1
-        self.n2 = n2
-        self.angle_of_incidence = angle_of_incidence
-        self.hv = hv
-        self.threshold_frequency = threshold_frequency
-        self.work_function = work_function
-        self.stopping_potential = stopping_potential
-        self.initial_quantity = initial_quantity
-        self.decay_constant = decay_constant
-        self.mass_defect = mass_defect
-        self.final_quantity = final_quantity
 
-    def resistivity(self):
-        return (self.resistance * self.area) / self.length
+def _angle_out(radians, like):
+    """Return radians as degrees for plain input, or untouched for units."""
+    return radians if hasattr(like, "to") else math.degrees(radians)
 
-    def electric_field(self):
-        return self.voltage / self.distance
 
-    def electric_potential_energy(self):
-        return self.charge * self.voltage
+# --- Electric circuits and fields ------------------------------------------
 
-    def magnetic_field_strength(self):
-        return self.force / (self.length * self.current)
+resistivity = Electrostatics.resistivity
+capacitance = Electrostatics.capacitance
+coulombs_law = Electrostatics.electric_force
+coulomb_law = coulombs_law
+electric_field_strength = Electrostatics.electric_field
+lorentz_force = Electrostatics.lorentz_force
+hall_voltage = Electrostatics.hall_voltage
 
-    def magnetic_flux_density(self):
-        return self.magnetic_flux / self.area
 
-    def magnetic_flux(self):
-        return self.magnetic_flux_density * self.area
+def electric_field(voltage, distance):
+    """Return the uniform electric field between plates: E = V / d.
 
-    def magnetic_force(self):
-        return self.magnetic_field_strength * self.length * self.current
+    (For the field of a point charge use ``electric_field_strength``.)
 
-    def lorentz_force(self):
-        return self.charge * self.magnetic_field_strength * self.velocity
+    Args:
+        voltage: Potential difference (V).
+        distance: Separation (m). Must not be zero.
 
-    def hall_voltage(self):
-        return (self.magnetic_field_strength * self.current) / (self.charge_density *
-                                                                self.electron_density)
+    Returns:
+        Electric field (V/m).
+    """
+    return voltage / distance
 
-    def faradays_law(self):
-        return self.induced_emf * self.time / self.number_of_turns
 
-    def self_inductance(self):
-        return self.inductance * self.current_rate_of_change
+def electric_potential_energy(charge, voltage):
+    """Return the energy of a charge in a potential: U = q V.
 
-    def mutual_inductance(self):
-        return self.induced_emf / self.current_rate_of_change
+    Args:
+        charge: Charge (C).
+        voltage: Electric potential (V).
 
-    def coulombs_law(self):
-        return (1 / (4 * pi * epsilon0)) * ((self.charge1 * self.charge2) /
-                                            self.distance ** 2)
+    Returns:
+        Energy (J).
+    """
+    return charge * voltage
 
-    def capacitance(self):
-        return self.charge / self.voltage
 
-    def electric_field_strength(self):
-        return (1 / (4 * pi * epsilon0)) * (self.charge / self.distance ** 2)
+def electric_flux_density(charge, area):
+    """Return the electric flux density: D = Q / A.
 
-    def electric_flux_density(self):
-        return self.charge / self.area
+    Args:
+        charge: Enclosed charge (C).
+        area: Area (m^2). Must not be zero.
 
-    def magnetic_flux_quantum(self):
-        return self.magnetic_flux / (vonklitzing_constant / (2 * pi))
+    Returns:
+        Electric flux density (C/m^2).
+    """
+    return charge / area
 
-    def de_broglie_wavelength(self):
-        return plancks_constant / self.momentum
 
-    def compton_wavelength_change(self):
-        return self.initial_wavelength - \
-               (compton_wavelength * (1 - math.cos(self.scattering_angle)))
+def number_of_ions(charge, elementary_charge=None):
+    """Return how many elementary charges make up a charge: n = Q / e.
 
-    def bohr_orbit_radius(self):
-        return (finestructure_constant ** 2) * (Coulombs_constant *
-                (plancks_constant ** 2)) / ((pi * elementary_charge ** 2) *
-                (self.principal_quantum_number ** 2) * (speed_of_light ** 2))
+    Args:
+        charge: Total charge (C).
+        elementary_charge: e (C). Defaults to the SI value.
 
-    def fermi_energy(self):
-        return self.fermi_level * elementary_charge
+    Returns:
+        Number of charges (dimensionless).
+    """
+    e = constant_or_default(elementary_charge, const.elementary_charge,
+                            "elementary_charge", charge)
+    return charge / e
 
-    def de_broglie_wavelength_matter_wave(self):
-        return plancks_constant / (self.mass * self.velocity )
 
-    def number_of_ions(self):
-        return self.charge / self.elementary_charge1
+# --- Magnetism and induction -----------------------------------------------
 
-    def acceleration_due_to_gravity(self):
-        return self.gravitational_field_strength * self.mass
+def magnetic_field_strength(force, length, current):
+    """Return the magnetic flux density from the force on a wire: B = F / (I L).
 
-    def magnetic_field_inside_a_solenoid(self):
-        return (self.mu0 * self.number_of_turns * self.current) / self.length
+    The wire must be perpendicular to the field. (The old name says "field
+    strength" but the result is B, in tesla.)
 
-    def magnetic_field_around_a_wire(self, radius):
-        return (self.mu0 * self.current) / (2 * pi * radius)
+    Args:
+        force: Force on the wire (N).
+        length: Length of wire in the field (m).
+        current: Current (A). length * current must not be zero.
 
-    def induced_emf(self):
-        return -self.change_in_magnetic_flux / self.time
+    Returns:
+        Magnetic flux density (T).
+    """
+    return force / (length * current)
 
-    def maxwell_equation(self):
-        return np.cross(self.magnetic_field, self.magnetic_flux_density) - \
-               Coulombs_constant * self.magnetic_field
 
-    def snells_law(self):
-        return (self.n1 * math.sin(self.angle_of_incidence)) / self.n2
+def magnetic_flux_density(magnetic_flux, area):
+    """Return the magnetic flux density: B = Phi / A.
 
-    def critical_angle(self):
-        return math.asin(self.n2 / self.n1)
+    Args:
+        magnetic_flux: Magnetic flux (Wb).
+        area: Area, perpendicular to the field (m^2).
 
-    def photoelectric_effect_work_function(self):
-        return self.hv - self.threshold_frequency
+    Returns:
+        Magnetic flux density (T).
+    """
+    return magnetic_flux / area
 
-    def photoelectric_effect_max_velocity(self):
-        return math.sqrt((2 * elementary_charge *
-                        (self.stopping_potential - self.work_function)) / Mass.electron)
 
-    def decay_law(self):
-        return self.initial_quantity * math.exp(-self.decay_constant * self.time)
+def magnetic_flux(magnetic_flux_density, area):
+    """Return the magnetic flux: Phi = B A (field perpendicular to the area).
 
-    def half_life(self):
-        return math.log(2) / self.decay_constant
+    Args:
+        magnetic_flux_density: B (T).
+        area: Area (m^2).
 
-    def nuclear_binding_energy(self):
-        return self.mass_defect * speed_of_light ** 2
+    Returns:
+        Magnetic flux (Wb).
+    """
+    return magnetic_flux_density * area
 
-    def radioactive_decay(self):
-        return -self.initial_quantity * math.log(self.final_quantity /
-                                                 self.initial_quantity) / self.time
 
-    def einstein_mass_energy_equivalence(self):
-        return self.mass * speed_of_light ** 2
+def magnetic_force(magnetic_field, length, current):
+    """Return the force on a wire perpendicular to a field: F = B I L.
 
-    def coulomb_law(self):
-        return (1 / (4 * pi * epsilon0)) * ((self.charge1 * self.charge2) /
-                                            self.distance ** 2)
+    Args:
+        magnetic_field: B (T).
+        length: Length of wire in the field (m).
+        current: Current (A).
+
+    Returns:
+        Force (N).
+    """
+    return magnetic_field * length * current
+
+
+def number_of_flux_quanta(magnetic_flux, flux_quantum=None):
+    """Return how many flux quanta a flux contains: n = Phi / Phi_0.
+
+    Phi_0 = h / (2 e) = 2.067833848e-15 Wb. (The old function divided by
+    R_K / 2 pi, which is not the flux quantum.)
+
+    Args:
+        magnetic_flux: Magnetic flux (Wb).
+        flux_quantum: Phi_0 (Wb). Defaults to the SI value.
+
+    Returns:
+        Number of flux quanta (dimensionless).
+    """
+    phi0 = constant_or_default(flux_quantum, const.magnetic_flux_quantum,
+                               "flux_quantum", magnetic_flux)
+    return magnetic_flux / phi0
+
+
+def faradays_law(emf, time, number_of_turns):
+    """Return the flux change that produces an average emf: dPhi = emf dt / N.
+
+    Args:
+        emf: Average induced emf (V).
+        time: Time over which the flux changes (s).
+        number_of_turns: Turns in the coil. Must not be zero.
+
+    Returns:
+        Change in magnetic flux (Wb).
+    """
+    return emf * time / number_of_turns
+
+
+def induced_emf(change_in_magnetic_flux, time, number_of_turns=1):
+    """Return the induced emf: emf = -N dPhi / dt.
+
+    The minus sign is Lenz's law: the emf opposes the change.
+
+    Args:
+        change_in_magnetic_flux: Change in flux (Wb).
+        time: Time taken (s). Must not be zero.
+        number_of_turns: Turns in the coil. Default 1.
+
+    Returns:
+        Induced emf (V).
+    """
+    return -number_of_turns * change_in_magnetic_flux / time
+
+
+def self_induced_emf(inductance, current_rate_of_change):
+    """Return the emf across an inductor: emf = L dI/dt.
+
+    Args:
+        inductance: L (H).
+        current_rate_of_change: dI/dt (A/s).
+
+    Returns:
+        Emf (V).
+    """
+    return inductance * current_rate_of_change
+
+
+# Old name. It returns an emf, not an inductance, hence the clearer name above.
+self_inductance = self_induced_emf
+
+
+def mutual_inductance(emf, current_rate_of_change):
+    """Return the mutual inductance: M = emf / (dI/dt).
+
+    Args:
+        emf: Emf induced in the second coil (V).
+        current_rate_of_change: dI/dt in the first coil (A/s). Not zero.
+
+    Returns:
+        Mutual inductance (H).
+    """
+    return emf / current_rate_of_change
+
+
+def magnetic_field_inside_a_solenoid(number_of_turns, current, length,
+                                     mu0=None):
+    """Return the field inside a long solenoid: B = mu0 N I / L.
+
+    Args:
+        number_of_turns: Total turns.
+        current: Current (A).
+        length: Solenoid length (m).
+        mu0: Vacuum permeability (N/A^2). Defaults to the SI value.
+
+    Returns:
+        Magnetic flux density (T).
+    """
+    mu = constant_or_default(mu0, const.mu0, "mu0", current, length)
+    return mu * number_of_turns * current / length
+
+
+def magnetic_field_around_a_wire(current, radius, mu0=None):
+    """Return the field around a long straight wire: B = mu0 I / (2 pi r).
+
+    Args:
+        current: Current (A).
+        radius: Distance from the wire (m). Must not be zero.
+        mu0: Vacuum permeability (N/A^2). Defaults to the SI value.
+
+    Returns:
+        Magnetic flux density (T).
+    """
+    mu = constant_or_default(mu0, const.mu0, "mu0", current, radius)
+    return mu * current / (2 * const.pi * radius)
+
+
+# --- Optics ----------------------------------------------------------------
+
+def snells_law(n1, angle_of_incidence, n2):
+    """Return the refraction angle: sin(theta2) = n1 sin(theta1) / n2.
+
+    (The old function returned sin(theta2); this returns the angle.)
+
+    Args:
+        n1: Refractive index of the first medium.
+        angle_of_incidence: Angle of incidence from the normal. Plain number
+            in degrees.
+        n2: Refractive index of the second medium.
+
+    Returns:
+        Angle of refraction (degrees for plain input, radians if the input
+        angle has units).
+
+    Raises:
+        ValueError: If the light is totally internally reflected.
+    """
+    s = n1 * math.sin(_radians(angle_of_incidence)) / n2
+    if abs(s) > 1:
+        raise ValueError("Total internal reflection: no refracted ray.")
+    return _angle_out(math.asin(s), angle_of_incidence)
+
+
+def critical_angle(n1, n2):
+    """Return the critical angle for total internal reflection.
+
+    theta_c = asin(n2 / n1), going from the denser medium n1 into n2.
+
+    Args:
+        n1: Refractive index of the denser medium.
+        n2: Refractive index of the less dense medium (n2 <= n1).
+
+    Returns:
+        Critical angle in degrees.
+
+    Raises:
+        ValueError: If n2 > n1 (there is no critical angle).
+    """
+    ratio = n2 / n1
+    if ratio > 1:
+        raise ValueError("No critical angle: n2 must not exceed n1.")
+    return math.degrees(math.asin(ratio))
+
+
+# --- Atomic and quantum effects --------------------------------------------
+
+def de_broglie_wavelength(momentum, plancks_constant=None):
+    """Return the de Broglie wavelength: lambda = h / p.
+
+    Args:
+        momentum: Momentum (kg m/s).
+        plancks_constant: h (J s). Defaults to the SI value.
+
+    Returns:
+        Wavelength (m).
+    """
+    return Subatomic.de_broglie_wavelength(momentum, plancks_constant)
+
+
+def de_broglie_wavelength_matter_wave(mass, velocity, plancks_constant=None):
+    """Return the de Broglie wavelength of a particle: lambda = h / (m v).
+
+    Args:
+        mass: Mass (kg).
+        velocity: Speed (m/s).
+        plancks_constant: h (J s). Defaults to the SI value.
+
+    Returns:
+        Wavelength (m).
+    """
+    return Subatomic.de_broglie_wavelength(mass * velocity, plancks_constant)
+
+
+def compton_wavelength_change(scattering_angle, compton_wavelength=None):
+    """Return the Compton wavelength shift: d_lambda = lambda_c (1 - cos theta).
+
+    (The old function subtracted this from the starting wavelength and used
+    radians. Use ``compton_scattered_wavelength`` for the final wavelength.)
+
+    Args:
+        scattering_angle: Photon scattering angle. Plain number in degrees.
+        compton_wavelength: h / (m_e c) (m). Defaults to the SI value.
+
+    Returns:
+        Increase in wavelength (m).
+    """
+    lc = constant_or_default(compton_wavelength, const.compton_wavelength,
+                             "compton_wavelength", scattering_angle)
+    return lc * (1 - math.cos(_radians(scattering_angle)))
+
+
+def compton_scattered_wavelength(initial_wavelength, scattering_angle,
+                                 compton_wavelength=None):
+    """Return the photon wavelength after Compton scattering.
+
+    lambda' = lambda + lambda_c (1 - cos theta)
+
+    Args:
+        initial_wavelength: Wavelength before scattering (m).
+        scattering_angle: Scattering angle. Plain number in degrees.
+        compton_wavelength: h / (m_e c) (m). Defaults to the SI value.
+
+    Returns:
+        Wavelength after scattering (m).
+    """
+    lc = constant_or_default(compton_wavelength, const.compton_wavelength,
+                             "compton_wavelength", initial_wavelength,
+                             scattering_angle)
+    return initial_wavelength + lc * (1 - math.cos(_radians(scattering_angle)))
+
+
+def bohr_orbit_radius(principal_quantum_number):
+    """Return the Bohr radius of hydrogen orbit n: r = n^2 a0.
+
+    (The old formula was wrong.)
+
+    Args:
+        principal_quantum_number: n = 1, 2, 3, ...
+
+    Returns:
+        Orbit radius (m).
+    """
+    return Subatomic.bohr_radius(1, principal_quantum_number)
+
+
+def fermi_energy(fermi_level, elementary_charge=None):
+    """Convert a Fermi level given in electron-volts to joules: E = level * e.
+
+    Args:
+        fermi_level: Fermi level (eV), as a plain number.
+        elementary_charge: e (C), i.e. joules per eV. Defaults to the SI value.
+
+    Returns:
+        Energy (J).
+    """
+    e = constant_or_default(elementary_charge, const.elementary_charge,
+                            "elementary_charge", fermi_level)
+    return fermi_level * e
+
+
+def photoelectric_effect_work_function(frequency, max_kinetic_energy,
+                                       plancks_constant=None):
+    """Return the work function: phi = h f - K_max.
+
+    (The old function subtracted a frequency from an energy.)
+
+    Args:
+        frequency: Light frequency (Hz).
+        max_kinetic_energy: Maximum kinetic energy of emitted electrons (J).
+        plancks_constant: h (J s). Defaults to the SI value.
+
+    Returns:
+        Work function (J).
+    """
+    h = constant_or_default(plancks_constant, const.plancks_constant,
+                            "plancks_constant", frequency, max_kinetic_energy)
+    return h * frequency - max_kinetic_energy
+
+
+def photoelectric_effect_max_velocity(stopping_potential, elementary_charge=None,
+                                      electron_mass=None):
+    """Return the fastest emitted electron: v = sqrt(2 e V_stop / m).
+
+    (The old function also subtracted the work function from the stopping
+    potential, which is already the net result.)
+
+    Args:
+        stopping_potential: Stopping potential (V).
+        elementary_charge: e (C). Defaults to the SI value.
+        electron_mass: m_e (kg). Defaults to the SI value.
+
+    Returns:
+        Speed (m/s).
+    """
+    e = constant_or_default(elementary_charge, const.elementary_charge,
+                            "elementary_charge", stopping_potential)
+    m = constant_or_default(electron_mass, const.electron_mass,
+                            "electron_mass", stopping_potential)
+    return (2 * e * stopping_potential / m) ** 0.5
+
+
+# --- Nuclear (same formulas as in Subatomic) --------------------------------
+
+decay_law = Subatomic.radioactive_decay
+half_life = Subatomic.half_life
+nuclear_binding_energy = Subatomic.mass_energy_equivalence
+einstein_mass_energy_equivalence = Subatomic.mass_energy_equivalence
+
+
+def decay_constant_from_quantities(initial_quantity, final_quantity, time):
+    """Return the decay constant from two measurements: lambda = ln(N0/N) / t.
+
+    (The old ``radioactive_decay`` here had an extra factor of N0.)
+
+    Args:
+        initial_quantity: Amount at the start (any unit; same as final).
+        final_quantity: Amount after the time (same unit). Must be > 0.
+        time: Elapsed time (s). Must not be zero.
+
+    Returns:
+        Decay constant (1/s).
+    """
+    return math.log(initial_quantity / final_quantity) / time
