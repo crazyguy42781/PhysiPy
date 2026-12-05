@@ -1,3 +1,9 @@
+3.0.0 --> All modules are now plain functions with documented SI units; no classes remain.
+          Every module is imported by the package (import PhysiPy; PhysiPy.Mechanics...).
+          No dependencies (NumPy removed). Packaging moved to pyproject.toml only (setup.py removed).
+          Added equations docstrings, __version__ and package tests (230 passing).
+          Breaking: see 2.0.1 to 2.0.5; empty derivations module removed; equations.weight takes
+          an optional gravity argument.
 2.0.5 --> SolidStatePhysics, Mass, Charge and Nlm converted to plain functions/constants.
           Fixed fermi_energy, electron_mobility, band_gap, intrinsic_carrier_concentration,
           depletion_layer_width, thermal_conductivity and the superconductivity formulas.

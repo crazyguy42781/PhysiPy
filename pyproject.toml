@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "PhysiPy-Python"
-version = "2.0.5"
+version = "3.0.0"
 description = "Physics formulas and constants as plain Python functions"
 readme = "README.md"
 license = { text = "MIT" }
@@ -13,16 +13,26 @@ authors = [
     { name = "Rohan Kishore", email = "rohankishore746@gmail.com" },
     { name = "Adam Smith" },
 ]
-keywords = ["physics", "calculator", "formulas"]
+keywords = ["physics", "calculator", "formulas", "constants", "units"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Physics",
 ]
+dependencies = []
+
+[project.urls]
+Source = "https://github.com/crazyguy42781/PhysiPy"
+Original = "https://github.com/rohankishore/PhysiPy"
 
 [project.optional-dependencies]
 test = ["pytest>=8", "pint", "physipy", "scipy", "mpmath"]
 
 [tool.setuptools]
 packages = ["PhysiPy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
