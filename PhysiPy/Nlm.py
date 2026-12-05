@@ -1,21 +1,29 @@
-# from .constants import *
+# SPDX-License-Identifier: MIT
+"""Newton's laws of motion.
+
+``force`` and ``momentum`` are the same formulas as in ``Mechanics`` and just
+point at them. ``recoil_velocity`` is specific to this module.
+
+Plain numbers must use SI units. Quantities from Pint or physipy also work.
+"""
+from . import Mechanics
+
+force = Mechanics.force
+momentum = Mechanics.momentum
 
 
-class Nlm:
-    def __init__(self, mass=1, acceleration=1, velocity=1, massofbullet=1,
-                 massofgun=1, initialvelocity=1):
-        self.mass = mass
-        self.acceleration = acceleration
-        self.velocity = velocity
-        self.massofbullet = massofbullet
-        self.massofgun = massofgun
-        self.initialvelocity = initialvelocity
+def recoil_velocity(mass_of_bullet, bullet_velocity, mass_of_gun):
+    """Return the recoil speed of a gun from conservation of momentum.
 
-    def force(self):
-        return self.mass * self.acceleration
+    m_gun * v_gun = m_bullet * v_bullet, starting from rest. The gun moves in
+    the opposite direction to the bullet; this returns the speed only.
 
-    def momentum(self):
-        return self.mass * self.velocity
+    Args:
+        mass_of_bullet: Mass of the bullet (kg).
+        bullet_velocity: Speed of the bullet leaving the gun (m/s).
+        mass_of_gun: Mass of the gun (kg). Must not be zero.
 
-    def recoil_velocity(self):
-        return (self.massofbullet * self.initialvelocity) / self.massofgun
+    Returns:
+        Recoil speed of the gun (m/s).
+    """
+    return mass_of_bullet * bullet_velocity / mass_of_gun

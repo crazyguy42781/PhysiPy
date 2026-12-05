@@ -1,3 +1,8 @@
+2.0.5 --> SolidStatePhysics, Mass, Charge and Nlm converted to plain functions/constants.
+          Fixed fermi_energy, electron_mobility, band_gap, intrinsic_carrier_concentration,
+          depletion_layer_width, thermal_conductivity and the superconductivity formulas.
+          Breaking: Mass/Charge are modules (use Mass.electron) with full-precision values;
+          band_gap, thermal_conductivity and the superconductivity functions have new arguments.
 2.0.4 --> Electromagnetism, QuantumMechanics and Errors converted to plain functions; NumPy no longer used.
           Fixed fine_structure_constant, atomic_orbital_radius, bohr_orbit_radius, plank_law_power,
           tunneling_probability, compton shift, photoelectric formulas, percentage_error.
