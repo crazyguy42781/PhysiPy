@@ -12,6 +12,7 @@ from importlib.metadata import PackageNotFoundError, version
 
 from . import constants
 from . import Charge
+from . import Conversions
 from . import Electricity
 from . import Electromagnetism
 from . import Electrostatics
@@ -27,6 +28,7 @@ from . import Subatomic
 from . import Thermodynamics
 from . import Waves
 from . import equations
+from .Explain import describe, explain
 
 try:
     __version__ = version("PhysiPy-Python")
@@ -36,11 +38,14 @@ except PackageNotFoundError:  # running from a source folder that is not install
 __all__ = [
     "Charge",
     "constants",
+    "Conversions",
     "Electricity",
     "Electromagnetism",
     "Electrostatics",
     "equations",
+    "describe",
     "Errors",
+    "explain",
     "FluidStatePhysics",
     "Gravitation",
     "Mass",

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "PhysiPy-Python"
-version = "3.0.0"
+version = "3.1.0"
 description = "Physics formulas and constants as plain Python functions"
 readme = "README.md"
 license = { text = "MIT" }

@@ -1,4 +1,5 @@
 import importlib
+import inspect
 
 import pytest
 
@@ -10,7 +11,8 @@ from PhysiPy import constants as const
 def test_every_name_in_all_is_importable_from_the_package():
     for name in PhysiPy.__all__:
         assert hasattr(PhysiPy, name), name
-        importlib.import_module(f"PhysiPy.{name}")
+        if inspect.ismodule(getattr(PhysiPy, name)):
+            importlib.import_module(f"PhysiPy.{name}")
 
 
 def test_attribute_access_works_after_a_plain_import():

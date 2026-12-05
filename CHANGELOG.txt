@@ -1,3 +1,7 @@
+3.1.0 --> Added Conversions (convert, to_si, from_si, units, temperature helpers) with SI prefixes,
+          exact factors checked against Pint, and refusal of ambiguous unit names.
+          Added explain() and describe() to show inputs, units and result of any function.
+          Docstring checks added for every public function (373 tests).
 3.0.0 --> All modules are now plain functions with documented SI units; no classes remain.
           Every module is imported by the package (import PhysiPy; PhysiPy.Mechanics...).
           No dependencies (NumPy removed). Packaging moved to pyproject.toml only (setup.py removed).
